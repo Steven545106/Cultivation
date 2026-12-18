@@ -2,6 +2,7 @@ import { CultivationStatusPanel } from "../CultivationStatusPanel";
 import { SaveAccountPanel } from "../SaveAccountPanel";
 import { CultivatingCharacter } from "../CultivatingCharacter";
 import { StarSeaBackdrop } from "../StarSeaBackdrop";
+import { RealmOverviewModal } from "../RealmOverviewModal";
 import { useState, useSyncExternalStore } from "react";
 import { getDualCultivationSprite } from "../../features/companion/domain/companionSprites";
 import { gameSaveStore } from "../../features/persistence";
@@ -19,6 +20,7 @@ export function CultivatingPage({ navigation }: { readonly navigation: JSX.Eleme
   const { characterName, activeCompanionId, cultivation } = useSyncExternalStore(gameSaveStore.subscribe, gameSaveStore.getSnapshot, gameSaveStore.getSnapshot).save;
   const companion = companionCatalog.find(item => item.id === activeCompanionId);
   const [view, setView] = useState<HomeView>(readView);
+  const [overviewOpen, setOverviewOpen] = useState(false);
   // The choice only exists while the active companion has a shared scene drawn.
   const canShareScene = getDualCultivationSprite(activeCompanionId) !== null;
   const showDual = canShareScene && view === "dual";
@@ -37,6 +39,7 @@ export function CultivatingPage({ navigation }: { readonly navigation: JSX.Eleme
           <div className="cultivating-home__character-frame" style={cultivation.realmId === "sovereign" ? { position: "relative", isolation: "isolate", overflow: "hidden" } : undefined}>
             {cultivation.realmId === "sovereign" && <StarSeaBackdrop stage={Number(/-(\d+)$/.exec(cultivation.stageId ?? "")?.[1] ?? 4)} />}
             <CultivatingCharacter characterName={characterName} companionId={showDual ? activeCompanionId : null} companionName={companion?.name} realmId={cultivation.realmId} stageId={cultivation.stageId} />
+            <button type="button" className="realm-overview-button" onClick={() => setOverviewOpen(true)}>境界總覽</button>
             {canShareScene && (
               <div className="cultivating-view-toggle" role="group" aria-label="修練畫面">
                 <button type="button" aria-pressed={!showDual} onClick={() => chooseView("solo")}>獨自修練</button>
@@ -48,6 +51,7 @@ export function CultivatingPage({ navigation }: { readonly navigation: JSX.Eleme
         </div>
         <SaveAccountPanel />
       </section>
+      {overviewOpen && <RealmOverviewModal currentRealmId={cultivation.realmId} onClose={() => setOverviewOpen(false)} />}
     </main>
   );
 }
