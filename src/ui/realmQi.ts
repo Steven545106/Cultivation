@@ -25,9 +25,9 @@ const REALM_QI: Readonly<Record<RealmId, Partial<QiBreathLook>>> = {
   // 太古: an ancient bagua turns about him; full feathered wings and a white jade lotus on lily pads.
   archaic: { halos: [], noGroundRing: true, qi: "120, 214, 170", accent: "220, 255, 236", gold: "214, 236, 160", intensity: 1.08, reach: 0.59, signature: "bagua", wings: 3, wingImage: { src: "/assets/realm/wings-archaic.webp", rootY: 0.64, width: 1.65 } },
   // 主宰: a field of stars wheels round him; two pairs of crystal wings and a sapphire crystal lotus.
-  sovereign: { halos: [], noGroundRing: true, qi: "120, 150, 255", accent: "214, 226, 255", gold: "255, 220, 140", intensity: 1.16, reach: 0.61, signature: "stars", wings: 4, wingImage: { src: "/assets/realm/wings-sovereign.webp", rootY: 0.6, width: 2.0 } },
+  sovereign: { halos: [], noGroundRing: true, qi: "120, 150, 255", accent: "214, 226, 255", gold: "255, 220, 140", intensity: 1.16, reach: 0.61, signature: "stars", wings: 4, wingImage: { src: "/assets/realm/wings-sovereign.webp", rootY: 0.6, width: 1.75 } },
   // 永恆: rings of every colour turn, with sword lights circling; three pairs of gilded wings and a golden lotus.
-  eternal: { halos: [], noGroundRing: true, qi: "190, 220, 255", accent: "255, 255, 255", gold: "255, 226, 150", intensity: 1.3, reach: 0.63, signature: "eternal", wings: 5, wingImage: { src: "/assets/realm/wings-eternal.webp", rootY: 0.6, width: 1.95 } },
+  eternal: { halos: [], noGroundRing: true, qi: "190, 220, 255", accent: "255, 255, 255", gold: "255, 226, 150", intensity: 1.3, reach: 0.63, signature: "eternal", wings: 5, wingImage: { src: "/assets/realm/wings-eternal.webp", rootY: 0.6, width: 1.7 } },
 };
 
 /** Which minor stage of its realm a stage id is, counting from 1 ("qi-3" is 3). */

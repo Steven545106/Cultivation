@@ -51,7 +51,7 @@ const WISP_THREADS = [2, 3, 4, 5, 6, 8, 9, 11, 12, 14] as const;
 const PILLAR_ANGLES = [0, 180, 55, 125, 235, 305, 335, 205] as const;
 
 /** The canvas reaches this share of the picture's size beyond each edge, so qi can stream in from outside it. */
-export const QI_BLEED = 0.3;
+export const QI_BLEED = 0.55;
 /** Effects were drawn when the canvas reached 0.16 past the picture; they keep their size as it reaches further. */
 const UNIT_SCALE = (1 + 2 * 0.16) / (1 + 2 * QI_BLEED);
 const toBox = (fraction: number): number => (fraction + QI_BLEED) / (1 + 2 * QI_BLEED);
