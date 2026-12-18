@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { getDualCultivationSprite, heroCultivationSprite, spriteLoopMs } from "../features/companion/domain/companionSprites";
 import type { RealmId } from "../features/cultivation";
 import { QI_BLEED, QiBreathEffect, SOLO_QI } from "./QiBreathEffect";
-import { getRealmLotus, getRealmQiLook } from "./realmQi";
+import { getRealmLotus, getRealmQiLook, stageLayer } from "./realmQi";
 import { SpriteAnimation } from "./SpriteAnimation";
 
 /** One breath of the solo meditation: two passes of the 32-frame loop, slow enough to read. */
@@ -13,10 +13,11 @@ const SOLO_BREATH_MS = spriteLoopMs(heroCultivationSprite) * 2;
  * scene drawn, it is the same picture and the same qi, with her beside him:
  * each of the two gets the solo picture's breathing qi.
  */
-export function CultivatingCharacter({ characterName, companionId, companionName, realmId = "qi" }: { readonly characterName: string; readonly companionId?: string | null; readonly companionName?: string; readonly realmId?: RealmId }): JSX.Element {
+export function CultivatingCharacter({ characterName, companionId, companionName, realmId = "qi", stageId }: { readonly characterName: string; readonly companionId?: string | null; readonly companionName?: string; readonly realmId?: RealmId; readonly stageId?: string }): JSX.Element {
   const dual = getDualCultivationSprite(companionId);
   // His qi shows his realm; a companion beside him keeps the plain look.
-  const heroLook = useMemo(() => getRealmQiLook(realmId), [realmId]);
+  const layer = stageLayer(stageId);
+  const heroLook = useMemo(() => getRealmQiLook(realmId, SOLO_QI, layer), [realmId, layer]);
   const lotus = getRealmLotus(realmId);
   const bleed = `${-QI_BLEED * 100}%`;
   return (

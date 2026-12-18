@@ -30,8 +30,20 @@ const REALM_QI: Readonly<Record<RealmId, Partial<QiBreathLook>>> = {
   eternal: { qi: "190, 220, 255", accent: "255, 255, 255", gold: "255, 226, 150", intensity: 1.3, reach: 0.63, signature: "eternal", wings: 5, wingImage: { src: "/assets/realm/wings-eternal.webp", rootY: 0.61, width: 1.4 } },
 };
 
-export function getRealmQiLook(realmId: RealmId, base: QiBreathLook = SOLO_QI): QiBreathLook {
-  return { ...base, ...REALM_QI[realmId] };
+/** Which minor stage of its realm a stage id is, counting from 1 ("qi-3" is 3). */
+export function stageLayer(stageId: string | undefined): number | undefined {
+  const match = /-(\d+)$/.exec(stageId ?? "");
+  return match ? Number(match[1]) : undefined;
+}
+
+export function getRealmQiLook(realmId: RealmId, base: QiBreathLook = SOLO_QI, layer?: number): QiBreathLook {
+  const look = { ...base, ...REALM_QI[realmId] };
+  // 凝氣's ten layers: the qi thickens a little with each one (0.15 → 0.42).
+  if (realmId === "qi" && layer !== undefined) {
+    const clamped = Math.min(10, Math.max(1, layer));
+    return { ...look, layer: clamped, intensity: 0.15 + 0.03 * (clamped - 1) };
+  }
+  return look;
 }
 
 /** The lotus seat he sits on from 天尊, a finer one at each realm; null below. */

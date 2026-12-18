@@ -16,6 +16,8 @@ export interface QiBreathLook {
   readonly intensity?: number;
   /** The sign of the realm drawn over the breathing. */
   readonly signature?: QiSignature;
+  /** The minor stage within the realm (1-based); 凝氣 shows its ten layers with it. */
+  readonly layer?: number;
   /** The wings' style (1–5, grander with each step); from 半神. */
   readonly wings?: number;
   /**
@@ -28,6 +30,16 @@ export interface QiBreathLook {
 export type QiSignature = "wisps" | "runes" | "core" | "infant" | "pillar" | "lightning" | "flame" | "bagua" | "stars" | "eternal";
 
 export const SOLO_QI: QiBreathLook = { core: { x: 0.5, y: 0.62 }, halos: [{ x: 0.5, y: 0.1 }], reach: 0.5, qi: "112, 208, 255", accent: "220, 246, 255", gold: "255, 217, 138" };
+
+const hexToRgb = (hex: string): [number, number, number] => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)) as [number, number, number];
+/** A colour part-way between two "#rrggbb" colours. */
+const mixHex = (from: string, to: string, t: number): string => {
+  const a = hexToRgb(from);
+  const b = hexToRgb(to);
+  return `rgb(${a.map((value, i) => Math.round(value + (b[i]! - value) * t)).join(", ")})`;
+};
+/** Threads of qi creeping in at each 凝氣 layer (1–10). */
+const WISP_THREADS = [2, 3, 4, 5, 6, 8, 9, 11, 12, 14] as const;
 
 /** The canvas reaches this share of the picture's size beyond each edge, so qi can stream in from outside it. */
 export const QI_BLEED = 0.16;
@@ -149,11 +161,176 @@ export function QiBreathEffect({ look, periodMs }: { readonly look: QiBreathLook
       context.stroke();
     };
 
+    /** Where 凝氣's cushion sits, in canvas pixels. */
+    const cushionSpot = (): { x: number; y: number; rx: number; ry: number } => {
+      const rx = Math.min(width, height) * (0.19 + 0.012 * Math.min(10, Math.max(1, look.layer ?? 1)));
+      return { x: width * toBox(0.5), y: height * toBox(0.885), rx, ry: rx * 0.27 };
+    };
+
+    /** A flower or bud on a short stem, at the cushion's rim. */
+    const bloom = (x: number, y: number, size: number, open: boolean): void => {
+      context.strokeStyle = "#3f7a30";
+      context.lineWidth = 1.4;
+      context.beginPath();
+      context.moveTo(x, y);
+      context.lineTo(x, y - size * 1.3);
+      context.stroke();
+      const hy = y - size * 1.5;
+      if (open) {
+        context.fillStyle = "#fff1f4";
+        for (let k = 0; k < 5; k += 1) {
+          const a = (k / 5) * Math.PI * 2 - Math.PI / 2;
+          context.beginPath();
+          context.arc(x + Math.cos(a) * size * 0.55, hy + Math.sin(a) * size * 0.55, size * 0.42, 0, Math.PI * 2);
+          context.fill();
+        }
+        context.fillStyle = "#ffcf5a";
+        context.beginPath();
+        context.arc(x, hy, size * 0.32, 0, Math.PI * 2);
+        context.fill();
+      } else {
+        context.fillStyle = "#f4a3bb";
+        context.beginPath();
+        context.ellipse(x, hy, size * 0.38, size * 0.58, 0, 0, Math.PI * 2);
+        context.fill();
+      }
+    };
+
+    /**
+     * 凝氣's seat: a round grass cushion under him, drawn solid and once. It starts a dull, tired green and
+     * turns fresh as the layers go up, sprouts from the fifth, buds on the eighth and flowers on the ninth.
+     */
+    const cushion = (layer: number): void => {
+      const { x: cx, y, rx, ry } = cushionSpot();
+      const fresh = (layer - 1) / 9;
+      const unit = Math.min(width, height);
+      context.globalAlpha = 1;
+      context.fillStyle = "rgba(0, 0, 0, 0.35)";
+      context.beginPath();
+      context.ellipse(cx, y + ry * 0.55, rx * 1.04, ry * 0.9, 0, 0, Math.PI * 2);
+      context.fill();
+      const side = context.createLinearGradient(0, y, 0, y + ry * 0.7);
+      side.addColorStop(0, mixHex("#85703f", "#4f8a3a", fresh));
+      side.addColorStop(1, mixHex("#4d3f22", "#2c5420", fresh));
+      context.fillStyle = side;
+      context.beginPath();
+      context.ellipse(cx, y + ry * 0.3, rx, ry, 0, 0, Math.PI * 2);
+      context.fill();
+      const top = context.createRadialGradient(cx, y - ry * 0.2, rx * 0.05, cx, y, rx);
+      top.addColorStop(0, mixHex("#d2c48c", "#b9de86", fresh));
+      top.addColorStop(0.7, mixHex("#b09a5e", "#86bb55", fresh));
+      top.addColorStop(1, mixHex("#8d7842", "#5f9a3e", fresh));
+      context.fillStyle = top;
+      context.beginPath();
+      context.ellipse(cx, y, rx, ry, 0, 0, Math.PI * 2);
+      context.fill();
+      // Woven rings of grass.
+      context.strokeStyle = `rgba(${fresh > 0.5 ? "40, 92, 34" : "92, 74, 34"}, 0.45)`;
+      context.lineWidth = 1.2;
+      for (const scale of [0.78, 0.55, 0.32]) {
+        context.beginPath();
+        context.ellipse(cx, y, rx * scale, ry * scale, 0, 0, Math.PI * 2);
+        context.stroke();
+      }
+      // Sprouts along the front rim, two more each layer from the fourth; buds and flowers rise from three of them.
+      if (layer >= 4) {
+        const blades = Math.min(10, (layer - 3) * 2);
+        for (let k = 0; k < blades; k += 1) {
+          const a = Math.PI * (0.08 + (0.84 * k) / Math.max(1, blades - 1));
+          const bx = cx + Math.cos(a) * rx * 0.96;
+          const by = y + Math.sin(a) * ry * 0.96;
+          const lean = Math.cos(a) * unit * 0.012;
+          context.strokeStyle = k % 2 === 0 ? "#4f9a3a" : "#6dbb4c";
+          context.lineWidth = 2.4;
+          context.beginPath();
+          context.moveTo(bx - unit * 0.006, by);
+          context.quadraticCurveTo(bx, by - unit * 0.035, bx + lean, by - unit * 0.07);
+          context.moveTo(bx + unit * 0.006, by);
+          context.quadraticCurveTo(bx + lean * 0.5, by - unit * 0.025, bx + lean * 1.6, by - unit * 0.05);
+          context.stroke();
+        }
+      }
+      if (layer >= 8) {
+        const spots = [0.1, 0.5, 0.9];
+        spots.forEach((fraction, index) => {
+          const a = Math.PI * fraction;
+          bloom(cx + Math.cos(a) * rx * 1.0, y + Math.sin(a) * ry * 1.0, unit * (index === 1 ? 0.05 : 0.045), layer >= 9);
+        });
+      }
+    };
+
     /** The sign of the realm, drawn under the streams and over the aura. */
     const signature = (phase: number, stage: ReturnType<typeof qiStage>, cx: number, cy: number, reach: number, unit: number): void => {
       const groundY = height * toBox(0.93);
       const t = phase * Math.PI * 2;
       switch (look.signature) {
+        case "wisps": {
+          const layer = Math.min(10, Math.max(1, look.layer ?? 1));
+          const seat = cushionSpot();
+          // Thin threads of qi creep along the ground from both sides, then curl up into the dantian.
+          // More threads, faster and with longer tails, as the layers go up.
+          const threads = WISP_THREADS[layer - 1]!;
+          const tails = 4 + layer;
+          const speed = 0.7 + 0.08 * layer;
+          for (let k = 0; k < threads; k += 1) {
+            const side = k % 2 === 0 ? -1 : 1;
+            const lane = hash01(k, 71);
+            const sx = cx + side * reach * (0.85 + 0.35 * lane);
+            const sy = groundY - unit * 0.02 * lane;
+            const mx = cx + side * reach * (0.3 + 0.2 * hash01(k, 72));
+            const my = groundY - (groundY - cy) * (0.15 + 0.2 * hash01(k, 73));
+            const ex = cx;
+            const ey = cy + unit * 0.03;
+            // The thread's path shows faintly, so each extra thread can be counted.
+            context.globalAlpha = (0.1 + 0.14 * stage.breath) * (0.5 + 0.05 * layer);
+            context.strokeStyle = `rgb(${look.qi})`;
+            context.lineWidth = 1.6;
+            context.beginPath();
+            context.moveTo(sx, sy);
+            context.quadraticCurveTo(mx, my, ex, ey);
+            context.stroke();
+            const head = (phase * speed + hash01(k, 74)) % 1;
+            for (let tail = 0; tail < tails; tail += 1) {
+              const u = head - tail * 0.028;
+              if (u <= 0 || u >= 1) continue;
+              const v = 1 - u;
+              const x = v * v * sx + 2 * v * u * mx + u * u * ex;
+              const y = v * v * sy + 2 * v * u * my + u * u * ey;
+              const fade = (1 - tail / tails) * Math.sin(Math.PI * u);
+              stamp(tail === 0 ? soft.accent : soft.qi, x, y, unit * (0.05 + 0.004 * layer - Math.min(tail, 8) * 0.004), (0.4 + 0.3 * stage.breath) * fade);
+            }
+          }
+          // Qi gathers above his head: a cloud that swells with the layer, and one orb of qi per layer circling it.
+          const headY = height * toBox(0.13);
+          const cloudY = height * toBox(0.04);
+          const gather = layer / 10;
+          stamp(soft.qi, cx, cloudY, unit * (0.16 + 0.3 * gather), 0.05 + 0.04 * stage.breath + 0.12 * gather * (0.6 + 0.4 * stage.breath));
+          if (layer >= 4) stamp(soft.accent, cx, cloudY + unit * 0.02, unit * (0.1 + 0.18 * gather), 0.04 + 0.1 * gather);
+          // One orb of qi turns above his head for each layer: one at the first layer, ten at the tenth, always all in view.
+          const orbitR = unit * (0.1 + 0.006 * layer);
+          for (let k = 0; k < layer; k += 1) {
+            const a = t * 0.6 + (k / layer) * Math.PI * 2;
+            const x = cx + Math.cos(a) * orbitR;
+            const y = cloudY + Math.sin(a) * orbitR * 0.3 + Math.sin(t * 2 + k) * unit * 0.008;
+            stamp(soft.gold, x, y, unit * 0.05, 0.18 + 0.1 * stage.breath);
+            stamp(soft.accent, x, y, unit * 0.026, 0.55);
+          }
+          // A light lingers in the dantian from the second layer, brighter and wider each layer.
+          if (layer >= 2) {
+            const glow = (layer - 1) / 9;
+            stamp(soft.gold, cx, cy + unit * 0.03, unit * (0.08 + 0.2 * glow), (0.05 + 0.25 * stage.breath) * (0.3 + 0.7 * glow));
+          }
+          // The ninth layer lights the ground round the seat; the tenth lets his qi spill softly outward.
+          if (layer >= 9) {
+            ring(seat.x, seat.y, seat.rx * 1.3, 0.27, look.accent, 0.12 + 0.15 * stage.breath, 2);
+            stamp(soft.qi, seat.x, seat.y, seat.rx * 2.8, 0.07 + 0.05 * stage.breath);
+          }
+          if (layer >= 10) {
+            stamp(soft.gold, cx, cy, reach * (1.5 + 0.3 * stage.breath), 0.07 + 0.05 * stage.breath);
+            ring(cx, cy, reach * (0.7 + 0.2 * stage.breath), 0.8, look.gold, 0.15 + 0.15 * stage.breath, 2);
+          }
+          break;
+        }
         case "runes": {
           // An octagon of runes on the ground, turning slowly.
           const r = reach * 0.85;
@@ -489,6 +666,7 @@ export function QiBreathEffect({ look, periodMs }: { readonly look: QiBreathLook
 
       // The wings are solid shapes, so they are drawn normally, under the additive light.
       context.globalCompositeOperation = "source-over";
+      if (look.signature === "wisps") cushion(Math.min(10, Math.max(1, look.layer ?? 1)));
       adornments(phase, stage, cx, reach, unit);
       context.globalCompositeOperation = "lighter";
       // Drawn twice in additive light so the realm's sign reads clearly over the shared breathing.

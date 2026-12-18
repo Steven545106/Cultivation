@@ -34,7 +34,7 @@ export function CultivatingPage({ navigation }: { readonly navigation: JSX.Eleme
         <p>靈氣運轉周天，修行之路由此開始。</p>
         <div className="cultivating-home__body">
           <div className="cultivating-home__character-frame">
-            <CultivatingCharacter characterName={characterName} companionId={showDual ? activeCompanionId : null} companionName={companion?.name} realmId={cultivation.realmId} />
+            <CultivatingCharacter characterName={characterName} companionId={showDual ? activeCompanionId : null} companionName={companion?.name} realmId={cultivation.realmId} stageId={cultivation.stageId} />
             {canShareScene && (
               <div className="cultivating-view-toggle" role="group" aria-label="修練畫面">
                 <button type="button" aria-pressed={!showDual} onClick={() => chooseView("solo")}>獨自修練</button>
