@@ -1,6 +1,7 @@
 import { CultivationStatusPanel } from "../CultivationStatusPanel";
 import { SaveAccountPanel } from "../SaveAccountPanel";
 import { CultivatingCharacter } from "../CultivatingCharacter";
+import { StarSeaBackdrop } from "../StarSeaBackdrop";
 import { useState, useSyncExternalStore } from "react";
 import { getDualCultivationSprite } from "../../features/companion/domain/companionSprites";
 import { gameSaveStore } from "../../features/persistence";
@@ -33,7 +34,8 @@ export function CultivatingPage({ navigation }: { readonly navigation: JSX.Eleme
         <h1>{characterName}・洞府</h1>
         <p>靈氣運轉周天，修行之路由此開始。</p>
         <div className="cultivating-home__body">
-          <div className="cultivating-home__character-frame">
+          <div className="cultivating-home__character-frame" style={cultivation.realmId === "sovereign" ? { position: "relative", isolation: "isolate", overflow: "hidden" } : undefined}>
+            {cultivation.realmId === "sovereign" && <StarSeaBackdrop stage={Number(/-(\d+)$/.exec(cultivation.stageId ?? "")?.[1] ?? 4)} />}
             <CultivatingCharacter characterName={characterName} companionId={showDual ? activeCompanionId : null} companionName={companion?.name} realmId={cultivation.realmId} stageId={cultivation.stageId} />
             {canShareScene && (
               <div className="cultivating-view-toggle" role="group" aria-label="修練畫面">

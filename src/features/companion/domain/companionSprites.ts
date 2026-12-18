@@ -121,6 +121,44 @@ export const heroCultivationSprite: CompanionSprite = {
   blendMs: 0,
 };
 
+/** 半神's own thunder-god robe: a single still (it hovers and breathes in the page, see `.cultivating-character--hover`). */
+export const heroDemigodCultivationSprite: CompanionSprite = {
+  sheet: "/assets/player/hero_cultivating-demigod.webp",
+  poster: "/assets/player/hero_cultivating-demigod.webp",
+  cols: 1,
+  cellWidth: 768,
+  cellHeight: 768,
+  steps: [{ cell: 0, holdMs: 1000 }],
+  blendMs: 0,
+};
+
+/** 天尊's own crimson-and-gold flame robe: a single still, breathing in the page (`.cultivating-character--breathe`). */
+export const heroArchaicCultivationSprite: CompanionSprite = {
+  ...heroDemigodCultivationSprite,
+  sheet: "/assets/player/hero_cultivating-archaic.webp",
+  poster: "/assets/player/hero_cultivating-archaic.webp",
+};
+
+/** 主宰's midnight star-robe: a single still. */
+export const heroSovereignCultivationSprite: CompanionSprite = {
+  ...heroDemigodCultivationSprite,
+  sheet: "/assets/player/hero_cultivating-sovereign.webp",
+  poster: "/assets/player/hero_cultivating-sovereign.webp",
+};
+
+export const heroVenerableCultivationSprite: CompanionSprite = {
+  ...heroDemigodCultivationSprite,
+  sheet: "/assets/player/hero_cultivating-venerable.webp",
+  poster: "/assets/player/hero_cultivating-venerable.webp",
+};
+
+/** The same loop with his robe recoloured warm gold, worn from 元嬰 on (tools/recolor_hero_robe.py). */
+export const heroNascentCultivationSprite: CompanionSprite = {
+  ...heroCultivationSprite,
+  sheet: "/assets/player/hero_cultivating-nascent-sheet.webp",
+  poster: "/assets/player/hero_cultivating-nascent-poster.webp",
+};
+
 /** The hero's solo loop and the companion's own solo loop (drawn in the same style) side by side, her side scaled down to his size (tools/shrink_dual_partner.py); 32 frames at 156 ms: a five-second breath, slower than the solo loop (her 18 drawn frames are spread over them). */
 const dualCultivationSprites: Readonly<Record<string, CompanionSprite>> = {
   "lin-tingxue": {
